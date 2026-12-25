@@ -13,31 +13,50 @@
    ================================================================ */
 const CONFIG = {
   title: ["KERST", "GRAND PRIX"],
-  player: "SPELER 1",            // the name of your brother-in-law
+  player: "Mauritius",            // the name of your brother-in-law
 
-  // The route in the CORRECT order: start on level 2, pan at level 3, lid at level 0.
+  // The route in the CORRECT order: start on level 2, lid at level 0, pan at level 3.
   route: [
     /* 0 */ "Laat de rest achter. Deze ronde rijd je alleen.",
     /* 1 */ "Zoek wat omhoog en omlaag gaat, maar zelf nooit beweegt.",
-    /* 2 */ "De kaart zegt dat er niets boven je is. De kaart liegt.",
-    /* 3 */ "Rem waar wind en regen beginnen.",
-    /* 4 */ "Ga niet over die streep. Je prijs ligt aan je voeten.",
-    /* 5 */ "Je prijs is nog niet compleet. Keer om en tel af.",
-    /* 6 */ "Stop pas als de teller op nul staat. Daar ligt wat er bovenop hoort."
+    /* 2 */ "Rij de heuvel af en zoek de plek waar alles ligt opgestapeld. Hier ligt wat er bovenop hoort.",
+    /* 3 */ "Je prijs is nog niet compleet. Keer om en tel de treden. De laatste tree is de juiste.",
+    /* 4 */ "Rem waar wind en regen beginnen. Ga niet over die streep. Je prijs ligt aan je voeten."
   ],
 
-  // Which route lines each question gives away (numbers from the list above).
-  clues: { q1: [4], q2: [0], q3: [5], q4: [2, 6], q5: [1, 3] },
+  // The symbols on each sign, same order as the route. Choose from: walk, turn, updown, down, stack, uturn, halt, rain
+  symbols: [["walk", "turn"], ["updown"], ["down", "stack"], ["uturn"], ["halt", "rain"]],
 
-  // Question 2: one letter per person, in the order the phone goes round (7 people).
-  letters: ["G", "N", "I", "P", "U", "N", "I"],
-  lettersQuestion: "Welk dier hoort bij Linux?",
-  lettersAnswer: "pinguin",
+  // Which sign he gets when (numbers from the list above). q1 = root riddle, q2 = risotto, q3 = everybody, q4 = wiring.
+  clues: { start: [0], q1: [3], q2: [1], q3: [2], q4: [4] },
 
-  // Question 4: the first option is the right one, the game shuffles them.
+  // Question 3: the sound lock (7 people).
+  // names: the 7 team members, in the order the phone goes round (without the player himself).
+  names: ["Julius", "Marthelomerus", "Lieveneus", "Barteloneus", "Lianius", "Michelatus", "Mendeleus"],
+  // The sounds in the CORRECT order of the race.
+  sounds: [
+    { name: "MOTOR",     how: "Vroem, vroem!" },
+    { name: "TOETER",    how: "Tuut, tuut!" },
+    { name: "BANDEN",    how: "Iiiiieeee!" },
+    { name: "BOTSING",   how: "BOEM!" },
+    { name: "SIRENE",    how: "Tatu, tata!" },
+    { name: "RATEL",     how: "Trrrr, trrrr!" },
+    { name: "PUBLIEK",   how: "Juich en klap!" }
+  ],
+  deal: [4, 1, 6, 3, 0, 5, 2],   // person 1 gets sound 4 (SIRENE), person 2 gets sound 1 (TOETER), ... counting from 0
+  report: [
+    "De sirene komt direct na de botsing.",
+    "Het publiek hoor je als allerlaatste.",
+    "De toeter komt direct na de motor.",
+    "De ratel van de monteur komt ergens na de sirene.",
+    "De race begint met de motor.",
+    "De banden piepen vlak voor de botsing."
+  ],
+
+  // Question 1: the first option is the right one, the game shuffles them.
   riddle: [
     "Elk pad begint bij mij.",
-    "Ik houd een boom overeind, maar die in de woonkamer is mij kwijt.",
+    "Ik houd een boom overeind, maar die in de keuken is mij kwijt.",
     "Ga vanaf hier omhoog met 'cd\u00a0..' en je komt nergens.",
     "Waar ben je?"
   ],
@@ -49,7 +68,7 @@ const CONFIG = {
     { cmd: "cd /dev/null", reply: "Hier groeit helemaal niets." }
   ],
 
-  // Question 5: ingredients in the CORRECT order.
+  // Question 2: ingredients in the CORRECT order.
   // early = what goes wrong when this one goes in too soon
   dish: "risotto",
   recipe: [
@@ -63,12 +82,11 @@ const CONFIG = {
   ],
 
   hints: {
-    q1: "Denk aan een hoed, een muntblaadje of een Zuid-Afrikaans woord.",
-    q2: "Het draagt een smoking, kan niet vliegen en houdt van kou.",
-    q3: "Lees de groene regels in de code. Daar staan precies de drie draden die je nodig hebt.",
-    q4: "Wat zit er onder een boom? En hoe heet dat in het Engels?",
-    q5: "Vet eerst. De rijst bakt even mee voordat er iets nats bij komt. De kaas ziet nooit vuur.",
-    final: "Eerst ga je omhoog en vind je de prijs. Pas daarna ga je helemaal naar beneden."
+    q1: "Wat zit er onder een boom? En hoe heet dat in het Engels?",
+    q2: "Vet eerst. De rijst bakt even mee voordat er iets nats bij komt. De kaas ziet nooit vuur.",
+    q3: "Begin met de motor en de toeter. Zet het publiek achteraan. Banden, botsing en sirene horen bij elkaar.",
+    q4: "Lees de groene regels in de code. Daar staan precies de drie draden die je nodig hebt.",
+    final: "Eerst ga je helemaal naar beneden. Pas daarna ga je helemaal naar boven."
   },
   hintPenalty: 30   // seconds added per hint
 };
@@ -114,7 +132,19 @@ label{color:var(--mut)}
 .msg{min-height:27px;color:var(--yel);margin-bottom:8px}
 .msg.bad{color:#ffa090}
 .hint{all:unset;cursor:pointer;display:block;text-align:center;width:100%;color:var(--mut);padding:10px 0;text-decoration:underline;text-underline-offset:4px}
-.sign{background:var(--yel);color:var(--ink);border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #fff0a0;padding:14px 14px;margin-bottom:12px;font-size:25px;line-height:1.1}
+.sign{position:relative;background:#eca81c;color:#101018;border:4px solid #a86c08;border-radius:14px;padding:7px;text-align:center;font-size:25px;line-height:1.12;max-width:300px;margin:0 auto 12px}
+.sign>div{border:4px solid #101018;border-radius:8px;padding:12px 10px 10px}
+.sign .sym{display:flex;justify-content:center;gap:26px;margin-top:10px}
+.sign .sym img{width:60px;height:60px}
+.pole{position:relative;padding-bottom:58px;margin-bottom:18px}
+.pole::before{content:"";position:absolute;left:50%;top:10px;bottom:0;width:16px;margin-left:-8px;background:linear-gradient(90deg,#687088 4px,#d0d4e0 4px 8px,#a0a4b8 8px 12px,#585c74 12px)}
+.pole::after{content:"";position:absolute;left:50%;bottom:-6px;width:112px;height:12px;margin-left:-56px;background:linear-gradient(#f8f8f8 0 0) 50% 0/64px 6px no-repeat,linear-gradient(#d0e4f4 0 0) 50% 100%/112px 6px no-repeat}
+.pole .sign:last-child{margin-bottom:0}
+.sign.s{font-size:20px;max-width:none;padding:4px}
+.sign.s>div{display:flex;align-items:center;gap:10px;text-align:left;border-width:3px;padding:8px}
+.sign.s .txt{flex:1}.sign.s .sym{margin:0;gap:8px}.sign.s .sym img{width:30px;height:30px}
+.tile .sym{margin-left:auto;display:flex;flex-direction:column;gap:6px;flex:none}.tile .sym img{width:30px;height:30px}
+.tile.sg{background:#eca81c;box-shadow:inset 0 -4px #a86c08}.tile.sg .n{background:#f8d880}.tile.sg.in{background:#f8d880;box-shadow:inset 0 -4px #c88000}.tile.sg.in .n{background:var(--ink)}
 .shake{animation:sh .35s steps(6)}
 @keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
@@ -123,7 +153,7 @@ label{color:var(--mut)}
 .lights{display:flex;justify-content:center;gap:14px;background:var(--ink);padding:16px;margin:24px auto;width:max-content}
 .lights i{width:48px;height:48px;background:#381010}.lights i.on{background:var(--red)}.lights i.go{background:#40e060}
 
-.secret{font:400 84px/1.2 var(--head);color:var(--yel);text-align:center;padding:12px 0 16px}
+.secret{font:400 34px/1.6 var(--head);color:var(--yel);text-align:center;padding:12px 0 16px}
 
 .board{display:block;width:100%;margin-bottom:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .board text{font-family:var(--body)}
@@ -142,7 +172,7 @@ pre i{font-style:normal;color:#80d890}
 .tile img{width:32px;height:32px;flex:none}
 .tile .n{flex:none;width:32px;height:32px;display:grid;place-items:center;font:13px/1 var(--head);background:#a0bcd8}
 .tile.in{background:var(--yel);box-shadow:inset 0 -4px var(--yel2)}.tile.in .n{background:var(--ink);color:var(--yel)}
-ol{list-style:none;padding:0}
+.rep{list-style:none;padding:10px 12px;margin-bottom:12px;background:var(--ink)}.rep li{padding-left:18px;position:relative;margin:5px 0}.rep li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;background:var(--yel)}
 </style>
 </head>
 <body>
@@ -158,7 +188,7 @@ ol{list-style:none;padding:0}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const letters = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const LAPS = ["q1", "q2", "q3", "q4", "q5"];
+const LAPS = ["q1", "q2", "q3", "q4"];
 
 function shuffle(n) {               // indexes 0..n-1 in a mixed order that is never the right order
   let a;
@@ -170,7 +200,7 @@ function shuffle(n) {               // indexes 0..n-1 in a mixed order that is n
 }
 
 /* ---------- saved progress (survives a page reload) ---------- */
-const KEY = "xmas-gp-v2";
+const KEY = "xmas-gp-v4";
 const fresh = () => ({ screen: "title", got: [], start: 0, end: 0, penalty: 0, phase: 0, hinted: {} });
 let S = fresh();
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
@@ -197,6 +227,26 @@ const sfx = {
   good: () => beep([523, 659, 784, 1047]), win: () => beep([523, 523, 659, 784, 659, 784, 1047, 1047], "square", .13)
 };
 
+/* ---------- road signs: 12x12 pixel symbols ---------- */
+const SYM = {
+  walk:   ["....KKK.....", "....KKK.....", ".....K......", "...KKKKK....", "..KKKKKKK...", ".KK.KKK.KK..", ".K..KKK..K..", "....KKK.....", "...KK.KK....", "...KK..KK...", "..KK....KK..", "..KK....KK.."],
+  turn:   ["............", "......K.....", "......KKK...", "KKKKKKKKKKK.", "KKKKKKKKKKKK", "KKKKKKKKKKK.", "KKK...KKK...", "KKK...K.....", "KKK.........", "KKK.........", "KKK.........", "KKK........."],
+  updown: ["..K.....KKK.", ".KKK....KKK.", "KKKKK...KKK.", ".KKK....KKK.", ".KKK....KKK.", ".KKK....KKK.", ".KKK....KKK.", ".KKK....KKK.", ".KKK...KKKKK", ".KKK....KKK.", ".KKK.....K..", "............"],
+  down:   ["KK..........", "KKK.........", ".KKK........", "..KKK.....K.", "...KKK...KK.", "....KKK.KKK.", ".....KKKKKK.", "......KKKKK.", ".....KKKKKK.", "....KKKKKKK.", "............", "KKKKKKKKKKKK"],
+  stack:  ["....KKKK....", "....K..K....", "....K..K....", "....KKKK....", "..KKKKKKKK..", "..K..KK..K..", "..K..KK..K..", "..KKKKKKKK..", "KKKKKKKKKKKK", "K..KK..KK..K", "K..KK..KK..K", "KKKKKKKKKKKK"],
+  uturn:  ["...KKKKKK...", "..KKKKKKKK..", "..KK....KK..", "..KK....KK..", "..KK....KK..", "..KK....KK..", "KKKKKK..KK..", ".KKKK...KK..", "..KK....KK..", "........KK..", "........KK..", "........KK.."],
+  halt:   ["KKKKKKKKKKKK", "KKKKKKKKKKKK", "............", ".....KK.....", "....KKKK....", "...KKKKKK...", "..KKKKKKKK..", "....KKKK....", "....KKKK....", "....KKKK....", "....KKKK....", "............"],
+  rain:   ["....KKKK....", "..KKKKKKKK..", ".KKKKKKKKKK.", "KKKKKKKKKKKK", "KKKKKKKKKKKK", ".KKKKKKKKKK.", "............", "..K...K...K.", ".K...K...K..", "............", "...K...K...K", "..K...K...K."]
+};
+const symURL = {};
+for (const n in SYM) {
+  const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 12; x.fillStyle = "#101018";
+  SYM[n].forEach((row, j) => [...row].forEach((v, i) => { if (v === "K") x.fillRect(i, j, 1, 1); }));
+  symURL[n] = c.toDataURL();
+}
+const symHTML = i => `<span class="sym">${(CONFIG.symbols[i] || []).filter(n => symURL[n]).map(n => `<img class="px" alt="" src="${symURL[n]}">`).join("")}</span>`;
+const signHTML = (i, small, pre = "") => `<div class="sign${small ? " s" : ""}"><div><span class="txt">${pre}${esc(CONFIG.route[i])}</span>${symHTML(i)}</div></div>`;
+
 /* ---------- top bar ---------- */
 function clock() {
   if (!S.start) return "0:00";
@@ -206,7 +256,7 @@ function clock() {
 }
 function hud() {
   const lap = LAPS.indexOf(S.screen.slice(0, 2));
-  const where = lap >= 0 ? `RONDE <b>${lap + 1}/5</b>` : S.screen === "final" ? "SLOT" : S.screen === "finish" ? "FINISH" : esc(CONFIG.player);
+  const where = lap >= 0 ? `RONDE <b>${lap + 1}/${LAPS.length}</b>` : S.screen === "final" ? "SLOT" : S.screen === "finish" ? "FINISH" : esc(CONFIG.player);
   $("#hud").innerHTML = `<span>${where}</span>${S.screen === "title" ? "" : `<span id="time">${clock()}</span><span>BORD <b>${S.got.length}/${CONFIG.route.length}</b></span>`}<button id="mute">${muted ? "STIL" : "GELUID"}</button>`;
   $("#mute").onclick = () => { muted = !muted; hud(); };
 }
@@ -232,13 +282,13 @@ function render() {
   road.height = S.screen === "title" ? 130 : 56;
   hud();
   const s = S.screen;
-  if (s.endsWith("-clue")) return clueScreen(s.slice(0, 2));
-  ({ title, q1, q2, q3, q4, q5, final, finish })[s]();
+  if (s.endsWith("-clue")) return clueScreen(s.slice(0, -5));
+  ({ title, q1, q2, q3, q4, final, finish })[s]();
 }
 
 function title() {
   $("#main").innerHTML = `<h1>${CONFIG.title.map(esc).join("<br>")}</h1>
-    <p class="c" style="margin:20px 0">Vijf rondes. Elke ronde levert verkeersborden op. Samen wijzen ze de weg naar je prijs.</p>
+    <p class="c" style="margin:20px 0">Vier rondes. Elke ronde levert een verkeersbord op. Samen wijzen ze de weg naar je prijs.</p>
     ${resume ? `<button class="btn g" id="cont">VERDER</button>` : ""}
     <button class="btn" id="new">${resume ? "NIEUWE RACE" : "START DE MOTOR"}</button>`;
   if (resume) $("#cont").onclick = () => { sfx.tap(); go(resume); };
@@ -252,105 +302,76 @@ function countdown() {
   const L = $$(".lights i");
   [0, 1, 2].forEach(i => setTimeout(() => { L[i].className = "on"; beep([392], "square", .25); }, 500 + i * 800));
   setTimeout(() => { L.forEach(l => l.className = "go"); $("#cd").textContent = "START!"; beep([784], "square", .6); }, 2900);
-  setTimeout(() => { S.start = Date.now(); go("q1"); }, 3700);
+  setTimeout(() => { S.start = Date.now(); S.got = [...CONFIG.clues.start]; go("start-clue"); }, 3700);
 }
 
 function clueScreen(q) {
-  const n = LAPS.indexOf(q), last = n === 4, list = CONFIG.clues[q];
+  const n = LAPS.indexOf(q), last = n === LAPS.length - 1, list = CONFIG.clues[q];
   const older = S.got.filter(i => !list.includes(i));
-  $("#main").innerHTML = `<h2 class="c">${list.length > 1 ? list.length + " BORDEN" : "BORD"} GEVONDEN</h2>
-    ${list.map(i => `<div class="sign">${esc(CONFIG.route[i])}</div>`).join("")}
-    <p class="c">${last ? "Dat was de laatste ronde. Je hebt nu alle borden." : "De borden komen niet in de goede volgorde. Onthoud ze goed."}</p>
-    <button class="btn g" id="next">${last ? "NAAR DE LAATSTE BOCHT" : "VOLGENDE RONDE"}</button>
-    ${older.length ? `<p>Deze borden had je al:</p>${older.map(i => `<div class="sign" style="font-size:21px;padding:9px 12px;opacity:.75">${esc(CONFIG.route[i])}</div>`).join("")}` : ""}`;
+  $("#main").innerHTML = `<h2 class="c">${n < 0 ? "JE EERSTE BORD" : (list.length > 1 ? list.length + " BORDEN" : "BORD") + " GEVONDEN"}</h2>
+    <div class="pole">${list.map(i => signHTML(i)).join("")}</div>
+    <p class="c">${last ? "Dat was de laatste ronde. Je hebt nu alle borden." : n < 0 ? "Dit bord krijg je cadeau. De andere moet je verdienen, en die komen niet in de goede volgorde." : "De borden komen niet in de goede volgorde. Onthoud ze goed."}</p>
+    <button class="btn g" id="next">${last ? "NAAR DE LAATSTE BOCHT" : n < 0 ? "NAAR RONDE 1" : "VOLGENDE RONDE"}</button>
+    ${older.length ? `<p>Deze borden had je al:</p>${older.map(i => signHTML(i, true)).join("")}` : ""}`;
   $("#next").onclick = () => { sfx.tap(); go(last ? "final" : LAPS[n + 1]); };
 }
 
-/* ---------- lap 1: three linux systems ---------- */
-const DISTROS = new Set(("ubuntu kubuntu xubuntu lubuntu ubuntustudio ubuntumate ubuntubudgie edubuntu ubuntuserver debian raspbian raspberrypi raspberrypios " +
-  "mint lmde fedora redhat rhel redhatenterprise centos centosstream rocky rockylinux alma oracle scientific arch manjaro endeavour garuda artix arco cachy cachyos blackarch " +
-  "archbang archcraft opensuse suse sles opensuseleap opensusetumbleweed leap tumbleweed gecko gentoo funtoo calculate sabayon slackware slax zenwalk salix kali parrot " +
-  "parrotsec backbox pentoo tails whonix qubes pop popos elementary zorin zorinos deepin solus void nix nixos guix alpine puppy antix mx mxlinux knoppix bodhi peppermint devuan " +
-  "neon kdeneon steam steamos bazzite bluefin aurora silverblue kinoite nobara ultramarine clear clearlinux clearos mageia mandriva mandrake pclinuxos openmandriva rosa " +
-  "chimera vanilla vanillaos blendos coreos flatcar bottlerocket amazon photon openwrt ddwrt libreelec openelec coreelec osmc retropie batocera recalbox lakka homeassistant " +
-  "dietpi armbian android graphene grapheneos lineage lineageos chromeos chromiumos chrome postmarketos ubuntutouch sailfish tizen webos kaios " +
-  "tinycore dsl damnsmall crunchbang bunsenlabs sparky q4os linuxlite lite feren nitrux kaos trisquel pureos parabola hyperbola dragora asahi " +
-  "wolfi cbl mariner azure hannahmontana redstar ubuntuchristian lfs fromscratch truenasscale proxmox unraid openmediavault easyos porteus rebornos siduction " +
-  "kanotix mepis nutyx exherbo crux serpent aeryn aerynos tuxedo tuxedoos regolith rhino zevenos").split(" "));
-const DISTRO_SAME = { popos: "pop", nixos: "nix", zorinos: "zorin", steamos: "steam", mxlinux: "mx", rhel: "redhat", redhatenterprise: "redhat", raspberrypios: "raspbian", raspberrypi: "raspbian",
-  cachyos: "cachy", suse: "opensuse", opensuseleap: "opensuse", opensusetumbleweed: "opensuse", leap: "opensuse", tumbleweed: "opensuse", chrome: "chromeos", chromiumos: "chromeos",
-  kdeneon: "neon", centosstream: "centos", grapheneos: "graphene", lineageos: "lineage", vanillaos: "vanilla", aerynos: "aeryn", tuxedoos: "tuxedo", ubuntuserver: "ubuntu" };
-function distro(raw) {              // returns a clean name, or null when it is not on the list
-  let k = letters(raw.replace(/\blts\b/i, "")).replace(/^gnu/, "");
-  const tries = [k];
-  const noNum = k.replace(/\d+$/, ""); tries.push(noNum);
-  const noLinux = noNum.replace(/gnulinux|linux/g, ""); tries.push(noLinux, noLinux.replace(/os$/, ""));
-  const hit = tries.find(t => t && DISTROS.has(t));
-  return hit ? DISTRO_SAME[hit] || hit : null;
-}
-function q1() {
-  $("#main").innerHTML = `<h2>OPWARMRONDE</h2><div class="panel">
-    <p>Noem drie Linux-besturingssystemen.</p>
-    ${[1, 2, 3].map(i => `<input id="d${i}" aria-label="Linux-systeem ${i}" placeholder="${i}." autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">`).join("")}
-    <p id="msg" class="msg" role="status"></p><button class="btn" id="ok">CONTROLEER</button></div>${hintHTML("q1")}`;
-  hintBind("q1");
-  $("#ok").onclick = () => {
-    const inp = [1, 2, 3].map(i => $("#d" + i)), names = inp.map(i => distro(i.value));
-    const doubles = names.map((n, i) => n && names.indexOf(n) !== i);
-    inp.forEach((el, i) => el.classList.toggle("ok", !!names[i] && !doubles[i]));
-    if (names.every(Boolean) && !doubles.some(Boolean)) return solved("q1");
-    const raw = inp.map(i => letters(i.value));
-    if (raw.some(r => /bsd$/.test(r) || /^(macos|osx|macosx|ios|unix|solaris|minix)$/.test(r))) return msg("Wel familie van Unix, maar geen Linux.", 1);
-    if (raw.some(r => /^(windows|win)/.test(r))) return msg("Windows? Je vliegt uit de bocht.", 1);
-    if (doubles.some(Boolean)) return msg("Je hebt er een dubbel genoemd.", 1);
-    msg(`${names.filter(Boolean).length} van de 3 goed. Probeer de rest opnieuw.`, 1);
-  };
-}
-
-/* ---------- lap 2: everyone has one letter ---------- */
-function q2() {
-  const N = CONFIG.letters.length, k = S.phase, next = n => { sfx.tap(); S.phase = n; save(); q2(); scrollTo(0, 0); };
+/* ---------- lap 3: the sound lock ---------- */
+function q3() {
+  const N = CONFIG.sounds.length, k = S.phase, names = CONFIG.sounds.map((_, i) => CONFIG.names[i] || "Teamlid " + (i + 1));
+  const next = n => { sfx.tap(); S.phase = n; save(); q3(); scrollTo(0, 0); };
   if (k === 0) {
-    $("#main").innerHTML = `<h2>PITSTOP</h2><div class="panel">
-      <p>Hier heb je je team voor nodig. Alle ${N} anderen krijgen één letter.</p>
-      <p>Geef de telefoon door aan degene naast je. <b>Zelf kijk je niet mee.</b></p>
+    $("#main").innerHTML = `<h2>HET GELUIDSSLOT</h2><div class="panel">
+      <p>Dit slot gaat alleen open met geluid. Je hebt je hele team nodig: alle ${N} anderen krijgen een geheim geluid.</p>
+      <p>Geef de telefoon aan ${esc(names[0])}. <b>Zelf kijk je niet mee.</b></p>
       <button class="btn" id="ok">GEEF DOOR</button></div>`;
     $("#ok").onclick = () => next(1);
   } else if (k <= N) {
     $("#main").innerHTML = `<h2>TEAMLID ${k} VAN ${N}</h2><div class="panel">
-      <p>Heb jij de telefoon, en ben je niet ${esc(CONFIG.player)}? Bekijk dan je letter.</p>
-      <button class="btn g" id="ok">TOON MIJN LETTER</button></div>`;
+      <p>Deze kaart is alleen voor <b>${esc(names[k - 1])}</b>.</p>
+      <button class="btn g" id="ok">TOON MIJN GELUID</button></div>`;
     $("#ok").onclick = () => {
       sfx.tap();
-      $("#main").innerHTML = `<h2>TEAMLID ${k} VAN ${N}</h2><div class="panel">
-        <p class="c">Onthoud jouw letter:</p><div class="secret">${esc(CONFIG.letters[k - 1])}</div>
-        <p class="c">Zeg hem pas als ${esc(CONFIG.player)} erom vraagt.</p>
-        <button class="btn" id="hide">${k < N ? "VERBERG EN GEEF DOOR" : `VERBERG, TERUG NAAR ${esc(CONFIG.player)}`}</button></div>`;
+      const d = CONFIG.sounds[CONFIG.deal[k - 1]];
+      $("#main").innerHTML = `<h2>GEHEIM VOOR ${esc(names[k - 1].toUpperCase())}</h2><div class="panel">
+        <p class="c">Jij bent de</p><div class="secret">${esc(d.name)}</div>
+        <p class="c">Jouw geluid:</p><p class="c" style="font-size:32px;color:var(--yel)">${esc(d.how)}</p>
+        <p class="c">Maak dit geluid als ${esc(CONFIG.player)} jou aanwijst. Praten mag niet, en verklap niet wat je bent.</p>
+        <button class="btn" id="hide">${k < N ? `VERBERG, GEEF AAN ${esc(names[k])}` : `VERBERG, TERUG NAAR ${esc(CONFIG.player)}`}</button></div>`;
+      scrollTo(0, 0);
       $("#hide").onclick = () => next(k + 1);
     };
   } else {
-    $("#main").innerHTML = `<h2>PITSTOP</h2><div class="panel">
-      <p>Iedereen heeft één letter. Vraag ze op en zet ze in de goede volgorde.</p>
-      <p><b>${esc(CONFIG.lettersQuestion)}</b></p>
-      <input id="a" aria-label="Jouw antwoord" placeholder="${N} letters" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="30">
-      <p id="msg" class="msg" role="status"></p><button class="btn" id="ok">CONTROLEER</button>
-      <button class="hint" id="again">Letter vergeten? Geef de telefoon nog eens door</button></div>${hintHTML("q2")}`;
-    hintBind("q2");
+    const picked = [];
+    $("#main").innerHTML = `<h2>HET GELUIDSSLOT</h2><div class="panel">
+      <p>Wijs iemand aan en je hoort een geluid. Zoek uit wie wat is. Je team mag niet praten.</p>
+      <p><b>Het raceverslag:</b></p>
+      <ul class="rep">${CONFIG.report.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p>Tik de namen aan in de volgorde van de race.</p>
+      <div id="list"></div><p id="msg" class="msg" role="status"></p><button class="btn" id="ok">OPEN HET SLOT</button>
+      <button class="hint" id="again">Geluid vergeten? Geef de telefoon nog eens door</button></div>${hintHTML("q3")}`;
+    hintBind("q3");
     $("#again").onclick = () => next(1);
+    orderList($("#list"), [...names.keys()], picked, i => `<span>${esc(names[i])}</span>`, p => { $("#ok").disabled = p.length < N; });
     $("#ok").onclick = () => {
-      const a = letters($("#a").value.normalize("NFD"));
-      if (a === CONFIG.lettersAnswer) return solved("q2");
-      msg(a ? "Dat is het niet." : "Vul eerst een antwoord in.", 1);
+      const good = picked.filter((who, i) => CONFIG.deal[who] === i).length;
+      if (good < N) return msg(`${good} van de ${N} staan goed. Tik op een naam om hem weg te halen.`, 1);
+      sfx.good();
+      $("#main").innerHTML = `<h2 class="c">HET SLOT IS OPEN</h2><div class="panel">
+        <p>Speel nu samen de race af! Iedereen maakt zijn geluid, van boven naar beneden.</p>
+        ${picked.map((who, i) => `<div class="tile in" style="cursor:default"><span class="n">${i + 1}</span><span>${esc(names[who])}: ${esc(CONFIG.sounds[i].how)}</span></div>`).join("")}
+        <button class="btn g" id="done" style="margin-top:12px">PAK HET BORD</button></div>`;
+      scrollTo(0, 0); $("#done").onclick = () => solved("q3");
     };
   }
 }
 
-/* ---------- lap 3: breadboard ---------- */
+/* ---------- lap 4: breadboard ---------- */
 let lcdTimer = 0;
 const PINS = ["3V3", "5V", "GND", "A0", "A4", "A5", "D7", "D8"];
 const colX = c => 20 + c * 32 - 8, ROWS = [146, 170, 194, 218], RAILS = { "r+": 252, "r-": 278 };
 const WIRES = ["#30c050", "#ffd000", "#4090f8", "#f88020", "#c060e0", "#f8f8f8", "#20c8c8"];
-function q3() {
+function q4() {
   const at = (id, col) => ({ id, x: id[0] === "p" ? 40 + PINS.indexOf(id.slice(1)) * 40 : colX(col), y: id[0] === "p" ? 328 : RAILS[id] || ROWS[3] });
   // these wires are already in place and never pop out
   const fixed = [[at("p5V"), at("r+", 2), "#e83020"], [at("pGND"), at("r-", 3), "#505060"], [at("c2", 2), at("r+", 3), "#e83020"], [at("c1", 1), at("r-", 1), "#505060"], [at("c9", 9), at("r-", 10), "#505060"]];
@@ -377,7 +398,7 @@ function q3() {
       ${PINS.map((p, i) => `<text x="${40 + i * 40}" y="358" font-size="18" fill="#fff" text-anchor="middle">${p}</text>`).join("")}
       <text x="180" y="374" font-size="15" fill="#90d0e8" text-anchor="middle">MICROCONTROLLER</text>
       ${holes.replace(/fill="#303040"/g, 'fill="#383848"')}
-      <g id="btn" style="cursor:pointer"><rect x="${colX(7) - 2}" y="118" width="4" height="28" fill="#c0c0c8"/><rect x="${colX(9) - 2}" y="118" width="4" height="28" fill="#c0c0c8"/>
+      <g id="btn" style="cursor:pointer"><rect x="${colX(7) - 2}" y="118" pointer-events="none" width="4" height="28" fill="#c0c0c8"/><rect x="${colX(9) - 2}" y="118" pointer-events="none" width="4" height="28" fill="#c0c0c8"/>
         <rect x="${colX(8) - 28}" y="110" width="56" height="26" fill="#404048"/><rect id="cap" x="${colX(8) - 12}" y="113" width="24" height="20" fill="#902018"/></g>
       <g id="w" pointer-events="none"></g>
     </svg>
@@ -396,8 +417,8 @@ void loop() {
   if (digitalRead(KNOP) == LOW)
     lcd.print(verkeersbord);
 }</pre>
-    <p style="margin:0">Gaatjes in dezelfde kolom zijn met elkaar verbonden.</p></div>${hintHTML("q3")}`;
-  hintBind("q3");
+    <p style="margin:0">Gaatjes in dezelfde kolom zijn met elkaar verbonden.</p></div>${hintHTML("q4")}`;
+  hintBind("q4");
 
   const draw = () => {
     $("#w").innerHTML = [...fixed, ...wires].map((w, i) => {
@@ -442,29 +463,29 @@ void loop() {
     $("#btn").onclick = () => {
       $("#btn").onclick = null; $("#cap").classList.remove("blink"); sfx.tap(); msg("Kijk op het display.");
       const lines = [""];               // cut the text into lines of 16 characters
-      CONFIG.clues.q3.map(i => CONFIG.route[i]).join(" ").toUpperCase().split(" ").forEach(w => {
+      CONFIG.clues.q4.map(i => CONFIG.route[i]).join(" ").toUpperCase().split(" ").forEach(w => {
         const l = lines.length - 1; (lines[l] + " " + w).trim().length <= 16 ? lines[l] = (lines[l] + " " + w).trim() : lines.push(w);
       });
       let k = 0;
       const page = () => {
         lcd(lines[k], lines[k + 1]); beep([880], "square", .05); k += 2;
-        if (k >= lines.length) { k = 0; if (!$("#take")) { $("#msg").insertAdjacentHTML("afterend", `<button class="btn g" id="take">PAK HET BORD</button>`); $("#take").onclick = () => solved("q3"); } }
+        if (k >= lines.length) { k = 0; if (!$("#take")) { $("#msg").insertAdjacentHTML("afterend", `<button class="btn g" id="take">PAK HET BORD</button>`); $("#take").onclick = () => solved("q4"); } }
       };
       page(); lcdTimer = setInterval(page, 2000);
     };
   };
 }
 
-/* ---------- lap 4: the terminal ---------- */
-function q4() {
+/* ---------- lap 1: the terminal ---------- */
+function q1() {
   const order = shuffle(CONFIG.riddleOptions.length);
   $("#main").innerHTML = `<h2>VERDWAALD IN DE TERMINAL</h2><div class="term">
     <p>$ cat raadsel.txt</p>${CONFIG.riddle.map(l => `<p style="color:#e8ffe8">${esc(l)}</p>`).join("")}
     <p id="msg" class="msg" role="status">Kies je commando<span class="blink">_</span></p>
-    ${order.map(i => `<button class="opt" data-i="${i}">${esc(CONFIG.riddleOptions[i].cmd)}</button>`).join("")}</div>${hintHTML("q4")}`;
-  hintBind("q4");
+    ${order.map(i => `<button class="opt" data-i="${i}">${esc(CONFIG.riddleOptions[i].cmd)}</button>`).join("")}</div>${hintHTML("q1")}`;
+  hintBind("q1");
   $$(".opt").forEach(b => b.onclick = () => {
-    const i = +b.dataset.i; if (i === 0) return solved("q4");
+    const i = +b.dataset.i; if (i === 0) return solved("q1");
     let s = 8; const all = $$(".opt"), text = CONFIG.riddleOptions[i].reply;
     all.forEach(o => o.disabled = true); msg(`${text} Van de baan: wacht ${s}`, 1);
     const t = setInterval(() => {
@@ -475,7 +496,7 @@ function q4() {
   });
 }
 
-/* ---------- lap 5: the pan ---------- */
+/* ---------- lap 2: the pan ---------- */
 const PAL = { k: "#181828", w: "#f8f8f8", y: "#f8d040", o: "#c88020", g: "#58a838", d: "#286018", p: "#c878b0", l: "#f0d8e8", r: "#d04030", b: "#80502c", s: "#b8c0d0", c: "#e8e0b0", t: "#e0a050" };
 const ICON = {
   oil:    ["...kk...", "...dd...", "..dyyd..", "..dyyd..", ".dyyyyd.", ".dyyyyd.", ".dyyyyd.", ".dddddd."],
@@ -498,9 +519,9 @@ function drawPan(items) {
   items.forEach((n, i) => sprite(x, ICON[CONFIG.recipe[n].icon], PAL, 19 + i * 10, 8 - (i % 2) * 2));
 }
 /* tap-to-order list, used by the pan and by the last turn */
-function orderList(box, order, picked, tile, changed) {
+function orderList(box, order, picked, tile, changed, cls = "") {
   const paint = () => {
-    box.innerHTML = order.map(i => { const n = picked.indexOf(i); return `<button class="tile${n >= 0 ? " in" : ""}" data-i="${i}" aria-pressed="${n >= 0}"><span class="n">${n >= 0 ? n + 1 : ""}</span>${tile(i)}</button>`; }).join("");
+    box.innerHTML = order.map(i => { const n = picked.indexOf(i); return `<button class="tile${cls}${n >= 0 ? " in" : ""}" data-i="${i}" aria-pressed="${n >= 0}"><span class="n">${n >= 0 ? n + 1 : ""}</span>${tile(i)}</button>`; }).join("");
     box.querySelectorAll(".tile").forEach(b => b.onclick = () => {
       const i = +b.dataset.i, n = picked.indexOf(i);
       n >= 0 ? picked.splice(n, 1) : picked.push(i);
@@ -510,17 +531,17 @@ function orderList(box, order, picked, tile, changed) {
   };
   paint(); return paint;
 }
-function q5() {
+function q2() {
   const R = CONFIG.recipe, picked = [], order = shuffle(R.length);
   $("#main").innerHTML = `<h2>KEUKENCIRCUIT</h2><div class="panel">
     <p>Vanavond eten we <b>${esc(CONFIG.dish)}</b>. Tik de ingrediënten aan in de volgorde waarin ze de pan in gaan.</p>
     <canvas id="pan" class="pan" width="120" height="44" aria-hidden="true"></canvas>
-    <div id="list"></div><p id="msg" class="msg" role="status"></p><button class="btn" id="ok">OPDIENEN</button></div>${hintHTML("q5")}`;
-  hintBind("q5");
+    <div id="list"></div><p id="msg" class="msg" role="status"></p><button class="btn" id="ok">OPDIENEN</button></div>${hintHTML("q2")}`;
+  hintBind("q2");
   const paint = orderList($("#list"), order, picked, i => `<img class="px" alt="" src="${iconURL(R[i].icon)}">${esc(R[i].name)}`, p => { drawPan(p); $("#ok").disabled = p.length < R.length; });
   $("#ok").onclick = () => {
     const wrong = picked.findIndex((v, i) => v !== i);
-    if (wrong < 0) return solved("q5");
+    if (wrong < 0) return solved("q2");
     const text = R[picked[wrong]].early; picked.length = 0; paint(); msg(text + " Maak de pan schoon en begin opnieuw.", 1);
   };
 }
@@ -532,7 +553,7 @@ function final() {
     <p>Je hebt alle borden, maar de wind heeft ze door elkaar geblazen. Tik ze aan in de volgorde waarin je moet rijden.</p>
     <div id="list"></div><p id="msg" class="msg" role="status"></p><button class="btn" id="ok">CONTROLEER ROUTE</button></div>${hintHTML("final")}`;
   hintBind("final");
-  orderList($("#list"), order, picked, i => `<span>${esc(R[i])}</span>`, p => { $("#ok").disabled = p.length < R.length; });
+  orderList($("#list"), order, picked, i => `<span>${esc(R[i])}</span>${symHTML(i)}`, p => { $("#ok").disabled = p.length < R.length; }, " sg");
   $("#ok").onclick = () => {
     const good = picked.filter((v, i) => v === i).length;
     if (good === R.length) { S.end = Date.now(); sfx.win(); return go("finish"); }
@@ -542,7 +563,7 @@ function final() {
 function finish() {
   $("#main").innerHTML = `<h1 style="font-size:24px;margin:6px 0 18px">DE ROUTE IS VRIJ</h1>
     <p class="c">Jouw tijd: ${clock()}</p>
-    <ol>${CONFIG.route.map((r, i) => `<li class="sign">${i + 1}. ${esc(r)}</li>`).join("")}</ol>
+    <div class="pole">${CONFIG.route.map((_, i) => signHTML(i, true, (i + 1) + ". ")).join("")}</div>
     <p class="c">De rest van deze race staat niet op een scherm. Er liggen twee pakjes op je te wachten. Rijden maar, ${esc(CONFIG.player)}!</p>`;
 }
 
@@ -584,11 +605,11 @@ function drawRoad(ms) {
 let lastFrame = 0;
 function loop(ms) { if (ms - lastFrame > 40) { lastFrame = ms; drawRoad(ms); } requestAnimationFrame(loop); }
 
-/* ---------- start; add #q1 ... #q5 or #final to the address to jump there while testing ---------- */
+/* ---------- start; add #q1 ... #q4 or #final to the address to jump there while testing ---------- */
 const jump = location.hash.slice(1);
 if (LAPS.includes(jump) || jump === "final") {
-  S = fresh(); S.start = Date.now(); resume = null;
-  LAPS.slice(0, jump === "final" ? 5 : LAPS.indexOf(jump)).forEach(q => S.got.push(...CONFIG.clues[q]));
+  S = fresh(); S.start = Date.now(); resume = null; S.got.push(...CONFIG.clues.start);
+  LAPS.slice(0, jump === "final" ? LAPS.length : LAPS.indexOf(jump)).forEach(q => S.got.push(...CONFIG.clues[q]));
   S.screen = jump; history.replaceState(null, "", location.pathname + location.search);
 }
 addEventListener("hashchange", () => location.reload());
